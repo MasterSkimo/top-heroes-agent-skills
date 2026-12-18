@@ -1,6 +1,6 @@
 # Top Heroes Agent Studio: skill library v1
 
-Start with [Initialization](skills/initialization/SKILL.md). Then open **one** relevant guide only if a task needs more detail, from this repository. If you cannot open a guide, use your available tools and the starter prompt; do not make the player fetch it. Use the player's language, and ask only for a decision or evidence that changes the next step.
+Start with [Initialization](skills/initialization/SKILL.md). Then open **one** relevant guide only if a task needs more detail, from this repository. If you cannot open a guide, use your available tools and the starter prompt; do not make the player fetch it. Use the player's language. Enter clear values in the same fields a player uses, without extra questions or duplicate confirmation. Ask only when a required value or decision is missing.
 
 | When you need to… | Read |
 | --- | --- |
