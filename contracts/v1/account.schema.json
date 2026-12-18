@@ -1,0 +1,2385 @@
+{
+  "$ref": "#/definitions/AccountState",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AccountState": {
+      "additionalProperties": false,
+      "properties": {
+        "accountBonuses": {
+          "additionalProperties": false,
+          "description": "Shared account bonuses. Fields are projected to level 0 when absent; title is explicitly none by default.",
+          "properties": {
+            "blessingAtk": {
+              "$ref": "#/definitions/Field"
+            },
+            "blessingHp": {
+              "$ref": "#/definitions/Field"
+            },
+            "kingdomSeason": {
+              "$ref": "#/definitions/Field"
+            },
+            "kingdomTitleId": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "vipLevel": {
+              "$ref": "#/definitions/Field"
+            }
+          },
+          "required": [
+            "blessingAtk",
+            "blessingHp",
+            "vipLevel",
+            "kingdomTitleId",
+            "kingdomSeason"
+          ],
+          "type": "object"
+        },
+        "activeCastleAuraId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "activeCastleEffectId": {
+          "description": "Independently selected, verified owned groups. Absent = not entered, null = explicitly none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "activeCastleSkinId": {
+          "description": "A verified owned castle group. Absent = not entered, null = explicitly none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "attributeDetails": {
+          "additionalProperties": {
+            "$ref": "#/definitions/Field"
+          },
+          "type": "object"
+        },
+        "behemoths": {
+          "additionalProperties": {
+            "$ref": "#/definitions/BehemothInput"
+          },
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "buildingVariant": {
+          "description": "Optional progression facts confirmed by the player. Never infer one variant from another.",
+          "enum": [
+            "new",
+            "legacy"
+          ],
+          "type": "string"
+        },
+        "buildings": {
+          "additionalProperties": {
+            "allOf": [
+              {
+                "$ref": "#/definitions/Field"
+              },
+              {
+                "properties": {
+                  "value": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                }
+              }
+            ]
+          },
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "castleBrilliance": {
+          "description": "Confirmed current Castle Brilliance badge; never an exact building level.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "cosmeticItems": {
+          "$ref": "#/definitions/CosmeticsOwned",
+          "description": "Owned castle cosmetics per tab (item id -> owned level). Absent tab = never entered. The former hand-typed `cosmetics` bonuses (attribute id -> value) are no longer read; normalize keeps them untouched as an unknown key."
+        },
+        "cosmeticSetEligibility": {
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "description": "In-game Skin Set visibility by collection ID. Absent = unverified. Never store counts or bonuses.",
+          "type": "object"
+        },
+        "decorationGuildMarchReadings": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "All Guild Members March Size from each Set's Guild-wide Stacked Effect popup. Zero is explicit.",
+          "type": "object"
+        },
+        "decorationGuildPieceReadings": {
+          "additionalProperties": false,
+          "description": "Individual piece’s Guild-wide stacked effect in basis points. Missing is unknown; zero is explicit.",
+          "properties": {
+            "137601": {
+              "type": "number"
+            },
+            "137602": {
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "decorationGuildRanks": {
+          "additionalProperties": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "description": "Counted guild decoration contributors' set levels, with no names or displayed totals. [] = confirmed none.",
+          "type": "object"
+        },
+        "decorationLevels": {
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "description": "Decoration piece levels (piece id -> Lv. 1..max, 0 = not owned). Absent = never entered. The former hand-typed `decorationBonuses` totals are no longer read; normalize keeps them untouched as an unknown key.",
+          "type": "object"
+        },
+        "decorationProgress": {
+          "additionalProperties": false,
+          "description": "A positive level alone does not prove activation on an older save. complete confirms that every other piece and set is inactive.",
+          "properties": {
+            "active": {
+              "additionalProperties": {
+                "type": "boolean"
+              },
+              "type": "object"
+            },
+            "complete": {
+              "type": "boolean"
+            },
+            "season": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "active"
+          ],
+          "type": "object"
+        },
+        "decorationSuitLevels": {
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "description": "Active set progression shown by the game (not the displayed stat). 0 = locked; absent = estimate.",
+          "type": "object"
+        },
+        "domainEffects": {
+          "description": "Verified current world-map effects. Absent = not checked; [] = none of the supported effects active.",
+          "items": {
+            "$ref": "#/definitions/DomainEffectId"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "factionHordeRow": {
+          "$ref": "#/definitions/Field"
+        },
+        "factionLeagueRow": {
+          "$ref": "#/definitions/Field"
+        },
+        "factionNatureRow": {
+          "$ref": "#/definitions/Field"
+        },
+        "gearRefine": {
+          "$ref": "#/definitions/RefineInput",
+          "description": "Forge refine state (suit group → slot type → line attribute id). Undefined = never entered."
+        },
+        "goals": {
+          "description": "Saved destinations in the player’s priority order; does not store a calculated path or cost.",
+          "items": {
+            "$ref": "#/definitions/Goal"
+          },
+          "type": "array",
+          "maxItems": 100
+        },
+        "guildAuraRanks": {
+          "$ref": "#/definitions/GuildAuraRanks",
+          "description": "Active guild contributors’ displayed Aura tiers. Omitted = not entered, [] = confirmed none for that Aura."
+        },
+        "guildAuraReadings": {
+          "additionalProperties": false,
+          "description": "Soldier ATK/HP from the individual Aura's Guild-wide Stacked Effect popup, in basis points. Zero is explicit.",
+          "properties": {
+            "5004": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000
+            },
+            "5007": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000
+            }
+          },
+          "type": "object"
+        },
+        "guildTech": {
+          "additionalProperties": {
+            "allOf": [
+              {
+                "$ref": "#/definitions/Field"
+              },
+              {
+                "properties": {
+                  "value": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                }
+              }
+            ]
+          },
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "heroBench": {
+          "additionalProperties": {
+            "$ref": "#/definitions/HeroInput"
+          },
+          "description": "Unassigned hero progression; queue-dependent readings are not reused across formations.",
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "heroSetups": {
+          "additionalProperties": {
+            "$ref": "#/definitions/HeroSetup"
+          },
+          "type": "object"
+        },
+        "heroSkins": {
+          "description": "Owned hero skins (hero_skin ids), entered on the Hero skins page. Absent = never entered (unknown).",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "heroTowerLevels": {
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "description": "Hero Tower badge levels; absent = not recorded, 0 = recorded zero. Not used to derive bonuses.",
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "influenceBase": {
+          "additionalProperties": false,
+          "properties": {
+            "BUILDING": {
+              "$ref": "#/definitions/Field"
+            },
+            "DECORATION": {
+              "$ref": "#/definitions/Field"
+            },
+            "HERO_HONOR": {
+              "$ref": "#/definitions/Field"
+            },
+            "LORD_EQUIP": {
+              "$ref": "#/definitions/Field"
+            },
+            "NEW_TECHNOLOGY": {
+              "$ref": "#/definitions/Field"
+            },
+            "PET_CARD": {
+              "$ref": "#/definitions/Field"
+            },
+            "PLAYER_RUNE": {
+              "$ref": "#/definitions/Field"
+            },
+            "SKIN": {
+              "$ref": "#/definitions/Field"
+            }
+          },
+          "type": "object"
+        },
+        "lordGear": {
+          "additionalProperties": false,
+          "properties": {
+            "enchantStage": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Field"
+                },
+                {
+                  "properties": {
+                    "value": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  }
+                }
+              ]
+            },
+            "enchantStep": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Field"
+                },
+                {
+                  "properties": {
+                    "value": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  }
+                }
+              ]
+            },
+            "pieces": {
+              "additionalProperties": {
+                "additionalProperties": false,
+                "properties": {
+                  "level": {
+                    "allOf": [
+                      {
+                        "$ref": "#/definitions/Field"
+                      },
+                      {
+                        "properties": {
+                          "value": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "level"
+                ],
+                "type": "object"
+              },
+              "type": "object",
+              "propertyNames": {
+                "pattern": "^[1-7]$"
+              }
+            }
+          },
+          "required": [
+            "pieces",
+            "enchantStage",
+            "enchantStep"
+          ],
+          "type": "object"
+        },
+        "lordTraits": {
+          "additionalProperties": false,
+          "description": "Lord gear: the lord_equipment row level per slot (0 = not owned), one account-wide enchantment stage and step.",
+          "properties": {
+            "active": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/LordProfession"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "levels": {
+              "additionalProperties": {
+                "$ref": "#/definitions/Field"
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "active",
+            "levels"
+          ],
+          "type": "object"
+        },
+        "petIndexLevel": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Field"
+            },
+            {
+              "properties": {
+                "value": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            }
+          ]
+        },
+        "petSpares": {
+          "additionalProperties": {
+            "allOf": [
+              {
+                "$ref": "#/definitions/Field"
+              },
+              {
+                "properties": {
+                  "value": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                }
+              }
+            ]
+          },
+          "description": "User-counted Lv1, base-promotion, unassigned spare pets, excluding the kept individual. Indexed by species.",
+          "type": "object"
+        },
+        "pets": {
+          "$ref": "#/definitions/PetInput",
+          "description": "Owned pets by species (level, break). Undefined = never entered."
+        },
+        "phantomPals": {
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "description": "Unlocked PhantomPals: pal id -> star (0-5). Absent = locked. Every unlocked pal grants its Hero Attribute Bonus to all heroes.",
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "playerDress": {
+          "additionalProperties": false,
+          "description": "Currently valid player_dress items by ID and level; never the total shown by Attribute Details.",
+          "properties": {
+            "complete": {
+              "type": "boolean"
+            },
+            "levels": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "levels"
+          ],
+          "type": "object"
+        },
+        "productionContext": {
+          "$ref": "#/definitions/ProductionContext"
+        },
+        "profile": {
+          "const": "personal",
+          "description": "Personal profiles never inherit the bundled example account.",
+          "type": "string"
+        },
+        "q1": {
+          "$ref": "#/definitions/QueueInput"
+        },
+        "q2": {
+          "$ref": "#/definitions/QueueInput"
+        },
+        "q3": {
+          "$ref": "#/definitions/QueueInput"
+        },
+        "ranchAnimalYield": {
+          "description": "Sum of the Ranch animals' individual base Meat contributions per production cycle. Undefined = not recorded.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "relicHallLevel": {
+          "$ref": "#/definitions/Field"
+        },
+        "relicHallTable": {
+          "const": 155,
+          "description": "Relic Hall building whose table row relicHallLevel holds (155 live; older saves held test-server 140 rows).",
+          "type": "number"
+        },
+        "relics": {
+          "additionalProperties": {
+            "$ref": "#/definitions/RelicInput"
+          },
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "research": {
+          "additionalProperties": {
+            "allOf": [
+              {
+                "$ref": "#/definitions/Field"
+              },
+              {
+                "properties": {
+                  "value": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                }
+              }
+            ]
+          },
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "researchCostVariant": {
+          "enum": [
+            "new",
+            "legacy"
+          ],
+          "type": "string"
+        },
+        "researchProgress": {
+          "additionalProperties": {
+            "allOf": [
+              {
+                "$ref": "#/definitions/Field"
+              },
+              {
+                "properties": {
+                  "value": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                }
+              }
+            ]
+          },
+          "type": "object"
+        },
+        "researchSoulcastingUnlocked": {
+          "type": "boolean"
+        },
+        "researchVariant": {
+          "enum": [
+            "new",
+            "legacy"
+          ],
+          "type": "string"
+        },
+        "resources": {
+          "additionalProperties": {
+            "allOf": [
+              {
+                "$ref": "#/definitions/Field"
+              },
+              {
+                "properties": {
+                  "value": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                }
+              }
+            ]
+          },
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^-?[1-9][0-9]*$"
+          }
+        },
+        "runeRefinement": {
+          "additionalProperties": {
+            "additionalProperties": false,
+            "properties": {
+              "level": {
+                "type": "number"
+              },
+              "percent": {
+                "$ref": "#/definitions/Field"
+              }
+            },
+            "required": [
+              "level",
+              "percent"
+            ],
+            "type": "object"
+          },
+          "description": "Optional recorded refinement, tied to the level on which it was read.",
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "runes": {
+          "additionalProperties": {
+            "allOf": [
+              {
+                "$ref": "#/definitions/Field"
+              },
+              {
+                "properties": {
+                  "value": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                }
+              }
+            ]
+          },
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "savedUpgradePlan": {
+          "description": "Optional opt-in shortlist. Ranks and costs are recalculated from the current save, never persisted.",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,127}$"
+          },
+          "type": "array",
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "season": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "serverId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "settings": {
+          "$ref": "#/definitions/Settings"
+        },
+        "troopSkinCollection": {
+          "additionalProperties": {
+            "$ref": "#/definitions/TroopSkinCollectionEntry"
+          },
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "version": {
+          "const": 1,
+          "type": "number"
+        },
+        "villagers": {
+          "additionalProperties": false,
+          "description": "Villagers working in each building (at most villagerSlots, max 4). In game names, portraits and skills are random, so each entry is entered by hand (optionally copied from a known villager, `portrait` = its roster id).",
+          "properties": {
+            "assigned": {
+              "additionalProperties": {
+                "items": {
+                  "$ref": "#/definitions/VillagerEntry"
+                },
+                "type": "array",
+                "maxItems": 4
+              },
+              "type": "object"
+            },
+            "readings": {
+              "additionalProperties": {
+                "$ref": "#/definitions/VillagerReadings"
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "assigned"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "version",
+        "q1",
+        "relics",
+        "relicHallLevel",
+        "behemoths",
+        "buildings",
+        "factionLeagueRow",
+        "runes",
+        "research",
+        "resources",
+        "settings"
+      ],
+      "type": "object"
+    },
+    "Attrs": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "type": "object"
+    },
+    "BehemothInput": {
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Field"
+            },
+            {
+              "properties": {
+                "value": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            }
+          ]
+        },
+        "starRow": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Field"
+            },
+            {
+              "properties": {
+                "value": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "level",
+        "starRow"
+      ],
+      "type": "object"
+    },
+    "CosmeticsOwned": {
+      "additionalProperties": false,
+      "description": "Per tab: item id -> owned level (a `lv` of that item). Absent tab = never entered (unknown), {} = owns none.",
+      "properties": {
+        "buildingSkin": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "type": "object"
+        },
+        "castleAura": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "type": "object"
+        },
+        "castleEffect": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "type": "object"
+        },
+        "castleShield": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "type": "object"
+        },
+        "castleSkin": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "type": "object"
+        },
+        "castleWings": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "type": "object"
+        },
+        "marchSkin": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "type": "object"
+        },
+        "relocation": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "DomainEffectId": {
+      "enum": [
+        2011001,
+        100001
+      ],
+      "type": "number"
+    },
+    "ExclusiveSetup": {
+      "additionalProperties": false,
+      "properties": {
+        "breakLevel": {
+          "$ref": "#/definitions/Field",
+          "description": "Exclusive break step (exclusive_break `lv`; 0 = none). Big/small stars derived for display."
+        },
+        "level": {
+          "$ref": "#/definitions/Field",
+          "description": "Exclusive +N (exclusive_lvup). Only used for heroes outside Q1: Q1 heroes keep q1.heroes[].exclusiveLevel."
+        }
+      },
+      "required": [
+        "breakLevel"
+      ],
+      "type": "object"
+    },
+    "Field": {
+      "additionalProperties": false,
+      "properties": {
+        "displayed": {
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "note": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/FieldStatus"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "type": "object",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "unknown"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "value": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "FieldStatus": {
+      "enum": [
+        "observed",
+        "reported",
+        "estimated",
+        "unknown"
+      ],
+      "type": "string"
+    },
+    "GearMark": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "const": "unknown",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "const": "unmarked",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "race": {
+              "type": "number"
+            },
+            "state": {
+              "const": "marked",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "race"
+          ],
+          "type": "object"
+        }
+      ],
+      "description": "Faction mark of one gear piece (client locale equip_swap_ui_02 / UI_Forge_210: faction tag / Titan Mark). Distinct from enhancement level and promotion stars. 'unknown' = never entered; 'unmarked' = explicitly none; 'marked' carries the faction race id (1 League, ...). Never confuse with the hero's faction or a set bonus."
+    },
+    "GearPieceSetup": {
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "$ref": "#/definitions/Field",
+          "description": "Enhancement level (+N, equipment_star_up rows of the piece)."
+        },
+        "mark": {
+          "$ref": "#/definitions/GearMark"
+        },
+        "pieceId": {
+          "description": "equipment_new id. null = explicitly empty slot (\"None\").",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "promotion": {
+          "$ref": "#/definitions/Field",
+          "description": "Promotion step (equipment_break `lv` of the piece; 0 = not promoted). Stars are derived for display only."
+        }
+      },
+      "required": [
+        "pieceId",
+        "level",
+        "promotion",
+        "mark"
+      ],
+      "type": "object"
+    },
+    "Goal": {
+      "additionalProperties": false,
+      "properties": {
+        "horizon": {
+          "enum": [
+            "short",
+            "long"
+          ],
+          "type": "string"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9:_-]{0,159}$"
+        },
+        "paused": {
+          "type": "boolean"
+        },
+        "phases": {
+          "items": {
+            "$ref": "#/definitions/GoalPhase"
+          },
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "queue": {
+          "$ref": "#/definitions/QueueId",
+          "description": "Required for a research program."
+        },
+        "reserve": {
+          "enum": [
+            "next",
+            "full",
+            "none"
+          ],
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/definitions/GoalTarget"
+        }
+      },
+      "required": [
+        "id",
+        "target",
+        "horizon"
+      ],
+      "type": "object",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "properties": {
+                  "family": {
+                    "enum": [
+                      "custom"
+                    ]
+                  }
+                },
+                "required": [
+                  "family"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "phases"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "phases"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "properties": {
+                  "family": {
+                    "enum": [
+                      "research-set"
+                    ]
+                  }
+                },
+                "required": [
+                  "family"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "queue"
+            ]
+          }
+        }
+      ]
+    },
+    "GoalFamily": {
+      "enum": [
+        "building",
+        "research",
+        "research-set",
+        "tree",
+        "relic",
+        "pet",
+        "behemoth",
+        "hero",
+        "hero-gear",
+        "exclusive",
+        "spirit",
+        "manual",
+        "forge-refine",
+        "custom"
+      ],
+      "type": "string"
+    },
+    "GoalMilestone": {
+      "additionalProperties": false,
+      "properties": {
+        "completed": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9:_-]{0,159}$"
+        },
+        "queue": {
+          "$ref": "#/definitions/QueueId"
+        },
+        "target": {
+          "$ref": "#/definitions/GoalTarget"
+        }
+      },
+      "required": [
+        "id",
+        "target"
+      ],
+      "type": "object",
+      "allOf": [
+        {
+          "properties": {
+            "target": {
+              "not": {
+                "properties": {
+                  "family": {
+                    "enum": [
+                      "custom"
+                    ]
+                  }
+                },
+                "required": [
+                  "family"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "completed"
+            ]
+          },
+          "then": {
+            "properties": {
+              "target": {
+                "properties": {
+                  "family": {
+                    "enum": [
+                      "manual"
+                    ]
+                  }
+                },
+                "required": [
+                  "family"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "GoalPhase": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9:_-]{0,159}$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "\\S"
+        },
+        "milestones": {
+          "items": {
+            "$ref": "#/definitions/GoalMilestone"
+          },
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "milestones"
+      ],
+      "type": "object"
+    },
+    "GoalTarget": {
+      "additionalProperties": false,
+      "properties": {
+        "dimension": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9-]{0,39}$"
+        },
+        "entityId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "family": {
+          "$ref": "#/definitions/GoalFamily"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "\\S"
+        },
+        "pieceId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "researchIds": {
+          "description": "A research program defaults to all applicable technologies in its scope. An explicit list is a fixed subset.",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "type": "array",
+          "maxItems": 256,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "family"
+      ],
+      "type": "object",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "family": {
+                "enum": [
+                  "manual",
+                  "custom"
+                ]
+              }
+            },
+            "required": [
+              "family"
+            ]
+          },
+          "then": {
+            "required": [
+              "label"
+            ]
+          },
+          "else": {
+            "required": [
+              "entityId",
+              "rank"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "family": {
+                "enum": [
+                  "hero-gear"
+                ]
+              }
+            },
+            "required": [
+              "family"
+            ]
+          },
+          "then": {
+            "required": [
+              "pieceId",
+              "dimension"
+            ],
+            "properties": {
+              "dimension": {
+                "pattern": "^(weapon|armor|boots|helmet)-(level|promotion)$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "family": {
+                "enum": [
+                  "research-set"
+                ]
+              }
+            },
+            "required": [
+              "family"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rank": {
+                "const": 1
+              },
+              "dimension": {
+                "const": "queue-benefit"
+              },
+              "entityId": {
+                "enum": [
+                  480,
+                  490,
+                  500,
+                  501,
+                  502,
+                  503,
+                  504,
+                  1000,
+                  1007
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "family": {
+                "enum": [
+                  "forge-refine"
+                ]
+              }
+            },
+            "required": [
+              "family"
+            ]
+          },
+          "then": {
+            "properties": {
+              "dimension": {
+                "const": "quality"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "GuildAuraRanks": {
+      "additionalProperties": false,
+      "properties": {
+        "5004": {
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "type": "array",
+          "maxItems": 10
+        },
+        "5007": {
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1
+          },
+          "type": "array",
+          "maxItems": 10
+        }
+      },
+      "type": "object"
+    },
+    "HeroInput": {
+      "additionalProperties": false,
+      "properties": {
+        "capacity": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Field"
+            },
+            {
+              "properties": {
+                "value": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            }
+          ]
+        },
+        "displayedAtk": {
+          "$ref": "#/definitions/Field"
+        },
+        "displayedHp": {
+          "$ref": "#/definitions/Field"
+        },
+        "exclusiveLevel": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Field"
+            },
+            {
+              "properties": {
+                "value": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            }
+          ]
+        },
+        "gearBlockAtk": {
+          "$ref": "#/definitions/Field"
+        },
+        "gearBlockHp": {
+          "$ref": "#/definitions/Field"
+        },
+        "heroAtkPct": {
+          "$ref": "#/definitions/Field"
+        },
+        "heroBaseAtk": {
+          "$ref": "#/definitions/Field"
+        },
+        "heroBaseHp": {
+          "$ref": "#/definitions/Field"
+        },
+        "heroBlockAtk": {
+          "$ref": "#/definitions/Field"
+        },
+        "heroBlockHp": {
+          "$ref": "#/definitions/Field"
+        },
+        "heroHpPct": {
+          "$ref": "#/definitions/Field"
+        },
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "level": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Field"
+            },
+            {
+              "properties": {
+                "value": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            }
+          ]
+        },
+        "soldierBlockAtk": {
+          "$ref": "#/definitions/Field"
+        },
+        "soldierBlockHp": {
+          "$ref": "#/definitions/Field"
+        },
+        "spiritLevel": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Field"
+            },
+            {
+              "properties": {
+                "value": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "level",
+        "spiritLevel",
+        "exclusiveLevel",
+        "capacity",
+        "displayedAtk",
+        "displayedHp",
+        "heroBaseAtk",
+        "heroAtkPct",
+        "heroBaseHp",
+        "heroHpPct",
+        "heroBlockAtk",
+        "gearBlockAtk",
+        "soldierBlockAtk",
+        "heroBlockHp",
+        "gearBlockHp",
+        "soldierBlockHp"
+      ],
+      "type": "object"
+    },
+    "HeroSetup": {
+      "additionalProperties": false,
+      "description": "Editable configuration of one owned hero, keyed by the stable local hero id (hero-observations identity.localId). Single source rule: for a Q1 hero, level / spiritLevel / exclusive level / capacity live ONLY in q1.heroes; the copies here are ignored for that hero (see state/heroSetup.ts resolveHeroSetup). An absent gear slot = never entered (resolver falls back to observations, then unknown).",
+      "properties": {
+        "awakenStep": {
+          "$ref": "#/definitions/Field",
+          "description": "Awakening step: index in the hero's hero_awaken rows (0 = row star 0 sub 0, not awakened)."
+        },
+        "capacity": {
+          "$ref": "#/definitions/Field"
+        },
+        "exclusive": {
+          "$ref": "#/definitions/ExclusiveSetup"
+        },
+        "gear": {
+          "additionalProperties": false,
+          "properties": {
+            "armor": {
+              "$ref": "#/definitions/GearPieceSetup"
+            },
+            "boots": {
+              "$ref": "#/definitions/GearPieceSetup"
+            },
+            "helmet": {
+              "$ref": "#/definitions/GearPieceSetup"
+            },
+            "weapon": {
+              "$ref": "#/definitions/GearPieceSetup"
+            }
+          },
+          "type": "object"
+        },
+        "gearSet": {
+          "description": "Suit id chosen in the set selector: a UI convenience, never evidence that four pieces are equipped.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "heroBreakRank": {
+          "$ref": "#/definitions/Field",
+          "description": "Exact ordinary hero_break level (1 = unpromoted), distinct from gear and awakening."
+        },
+        "level": {
+          "$ref": "#/definitions/Field"
+        },
+        "refId": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "skillEnhance": {
+          "additionalProperties": {
+            "$ref": "#/definitions/Field"
+          },
+          "description": "Skill Upgrade level (the in-game \"Lv.x/15\"), keyed by hero_component id. Skill stars come from hero stars.",
+          "type": "object"
+        },
+        "spiritLevel": {
+          "$ref": "#/definitions/Field"
+        },
+        "starProgress": {
+          "$ref": "#/definitions/Field",
+          "description": "Hero star progression: star * 5 + sub, as in the client hero_star rows."
+        },
+        "traitLevels": {
+          "additionalProperties": {
+            "$ref": "#/definitions/Field"
+          },
+          "description": "Trait levels by slot (\"1\"..\"4\"), hero_talent_new groups.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "refId"
+      ],
+      "type": "object"
+    },
+    "LordProfession": {
+      "enum": [
+        10,
+        20
+      ],
+      "type": "number"
+    },
+    "OptimizationObjective": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/QueueId"
+        },
+        {
+          "const": "balanced",
+          "type": "string"
+        },
+        {
+          "const": "overall",
+          "type": "string"
+        },
+        {
+          "const": "custom",
+          "type": "string"
+        }
+      ]
+    },
+    "PetInput": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "breakLv": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "level": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "level",
+          "breakLv"
+        ],
+        "type": "object"
+      },
+      "description": "Owned pets only, keyed by metaId. Level and break are null when not entered.",
+      "type": "object"
+    },
+    "ProductionContext": {
+      "additionalProperties": false,
+      "description": "Game-confirmed bonuses absent from the building and villager editors.",
+      "properties": {
+        "academyRank": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "environmentYieldBps": {
+          "type": "integer",
+          "minimum": -9900,
+          "maximum": 10000
+        },
+        "guildFortLevelInTerritory": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "guildRuinsYieldBps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "itemFacilityPrivilege": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "QueueFaction": {
+      "enum": [
+        1,
+        2,
+        3,
+        "mixed"
+      ],
+      "type": [
+        "number",
+        "string"
+      ]
+    },
+    "QueueId": {
+      "enum": [
+        "q1",
+        "q2",
+        "q3"
+      ],
+      "type": "string"
+    },
+    "QueueInput": {
+      "additionalProperties": false,
+      "properties": {
+        "damageIncrease": {
+          "$ref": "#/definitions/Field"
+        },
+        "damageReduction": {
+          "$ref": "#/definitions/Field"
+        },
+        "faction": {
+          "$ref": "#/definitions/QueueFaction",
+          "description": "Formation preference, not evidence of a faction aura."
+        },
+        "guardianIds": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array",
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "heroes": {
+          "items": {
+            "$ref": "#/definitions/HeroInput"
+          },
+          "type": "array",
+          "maxItems": 6
+        },
+        "marchSkinId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "petId": {
+          "description": "Slot-1 pet species id (the only pet the legacy queue Influence reads). null = none deployed.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "queueAtkPct": {
+          "$ref": "#/definitions/Field"
+        },
+        "queueHpPct": {
+          "$ref": "#/definitions/Field"
+        },
+        "requiresBaseline": {
+          "type": "boolean"
+        },
+        "soldier": {
+          "$ref": "#/definitions/SoldierInput"
+        },
+        "troopSkinBreak": {
+          "$ref": "#/definitions/Field"
+        },
+        "troopSkinHistory": {
+          "additionalProperties": {
+            "$ref": "#/definitions/TroopSkinProgress"
+          },
+          "description": "Legacy queue-local progress, retained for audit/older exports. New progress is account-wide.",
+          "type": "object"
+        },
+        "troopSkinHonor": {
+          "$ref": "#/definitions/Field"
+        },
+        "troopSkinId": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "troopSkinLevel": {
+          "$ref": "#/definitions/Field"
+        },
+        "troopSkinMedal": {
+          "$ref": "#/definitions/Field"
+        },
+        "troops": {
+          "$ref": "#/definitions/Field"
+        }
+      },
+      "required": [
+        "damageIncrease",
+        "damageReduction",
+        "heroes",
+        "queueAtkPct",
+        "queueHpPct",
+        "soldier",
+        "troopSkinBreak",
+        "troopSkinHonor",
+        "troopSkinId",
+        "troopSkinLevel",
+        "troopSkinMedal",
+        "troops"
+      ],
+      "type": "object"
+    },
+    "RefineInput": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "additionalProperties": {
+            "$ref": "#/definitions/RefineLine"
+          },
+          "type": "object"
+        },
+        "type": "object"
+      },
+      "description": "Account refine state: suit group, then slot type (1 weapon, 2 armor, 3 boots, 4 helmet), then line attribute id.",
+      "type": "object"
+    },
+    "RefineLine": {
+      "additionalProperties": false,
+      "description": "One refine line of a slot: quality 0 (not refined) to 6, progress as stored by the server (0 to 10000 = one full step).",
+      "properties": {
+        "progress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "quality": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        }
+      },
+      "required": [
+        "quality",
+        "progress"
+      ],
+      "type": "object"
+    },
+    "RelicInput": {
+      "additionalProperties": false,
+      "properties": {
+        "assignedQueue": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/QueueId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "equippedQ1": {
+          "type": "boolean"
+        },
+        "equippedQ2": {
+          "type": "boolean"
+        },
+        "equippedQ3": {
+          "type": "boolean"
+        },
+        "stars": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Field"
+            },
+            {
+              "properties": {
+                "value": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "stars",
+        "equippedQ1"
+      ],
+      "type": "object"
+    },
+    "Settings": {
+      "additionalProperties": false,
+      "properties": {
+        "atkWeight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "objective": {
+          "$ref": "#/definitions/OptimizationObjective"
+        },
+        "queueWeights": {
+          "additionalProperties": false,
+          "properties": {
+            "q1": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "q2": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "q3": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "q1",
+            "q2",
+            "q3"
+          ],
+          "type": "object"
+        },
+        "rankBy": {
+          "enum": [
+            "combat",
+            "gainPerCost",
+            "atk",
+            "hp"
+          ],
+          "type": "string"
+        },
+        "resourceValues": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "type": "object"
+        },
+        "soldierPctPool": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unenteredHeroPromotionRankOne": {
+          "description": "Player confirmed that unentered heroes have no ordinary promotion rank from a legacy system.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "atkWeight",
+        "soldierPctPool",
+        "rankBy",
+        "resourceValues"
+      ],
+      "type": "object"
+    },
+    "SoldierInput": {
+      "additionalProperties": false,
+      "properties": {
+        "atkPct": {
+          "$ref": "#/definitions/Field"
+        },
+        "baseAtk": {
+          "$ref": "#/definitions/Field"
+        },
+        "baseHp": {
+          "$ref": "#/definitions/Field"
+        },
+        "hpPct": {
+          "$ref": "#/definitions/Field"
+        },
+        "shineLevel": {
+          "$ref": "#/definitions/Field"
+        },
+        "troopTier": {
+          "$ref": "#/definitions/Field"
+        }
+      },
+      "required": [
+        "troopTier",
+        "shineLevel",
+        "baseAtk",
+        "atkPct",
+        "baseHp",
+        "hpPct"
+      ],
+      "type": "object"
+    },
+    "TroopSkinCollectionEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "legacyConflicts": {
+          "additionalProperties": false,
+          "properties": {
+            "troopSkinBreak": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "queue": {
+                    "$ref": "#/definitions/QueueId"
+                  },
+                  "source": {
+                    "enum": [
+                      "active",
+                      "history"
+                    ],
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "queue",
+                  "source",
+                  "value"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "troopSkinHonor": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "queue": {
+                    "$ref": "#/definitions/QueueId"
+                  },
+                  "source": {
+                    "enum": [
+                      "active",
+                      "history"
+                    ],
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "queue",
+                  "source",
+                  "value"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "troopSkinLevel": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "queue": {
+                    "$ref": "#/definitions/QueueId"
+                  },
+                  "source": {
+                    "enum": [
+                      "active",
+                      "history"
+                    ],
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "queue",
+                  "source",
+                  "value"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "troopSkinMedal": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "queue": {
+                    "$ref": "#/definitions/QueueId"
+                  },
+                  "source": {
+                    "enum": [
+                      "active",
+                      "history"
+                    ],
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "queue",
+                  "source",
+                  "value"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "levelAtStart": {
+          "type": "number"
+        },
+        "owned": {
+          "type": "boolean"
+        },
+        "troopSkinBreak": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Field"
+            },
+            {
+              "properties": {
+                "value": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            }
+          ]
+        },
+        "troopSkinHonor": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Field"
+            },
+            {
+              "properties": {
+                "value": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            }
+          ]
+        },
+        "troopSkinLevel": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Field"
+            },
+            {
+              "properties": {
+                "value": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            }
+          ]
+        },
+        "troopSkinMedal": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Field"
+            },
+            {
+              "properties": {
+                "value": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "troopSkinBreak",
+        "troopSkinHonor",
+        "troopSkinLevel",
+        "troopSkinMedal"
+      ],
+      "type": "object"
+    },
+    "TroopSkinProgress": {
+      "additionalProperties": false,
+      "properties": {
+        "troopSkinBreak": {
+          "$ref": "#/definitions/Field"
+        },
+        "troopSkinHonor": {
+          "$ref": "#/definitions/Field"
+        },
+        "troopSkinLevel": {
+          "$ref": "#/definitions/Field"
+        },
+        "troopSkinMedal": {
+          "$ref": "#/definitions/Field"
+        }
+      },
+      "required": [
+        "troopSkinLevel",
+        "troopSkinMedal",
+        "troopSkinBreak",
+        "troopSkinHonor"
+      ],
+      "type": "object"
+    },
+    "VillagerEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "payType": {
+          "$ref": "#/definitions/VillagerPayType"
+        },
+        "portrait": {
+          "type": "string"
+        },
+        "skills": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "lv": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "id",
+              "lv"
+            ],
+            "type": "object"
+          },
+          "type": "array",
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "name",
+        "skills"
+      ],
+      "type": "object"
+    },
+    "VillagerPayType": {
+      "description": "Live worker state, not the roster's default. Absent = unknown; 0 = confirmed no boost.",
+      "enum": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "type": "number"
+    },
+    "VillagerReadings": {
+      "additionalProperties": false,
+      "description": "Comparison only. Snapshot of one building's Villager tab in raw Attrs units (1.5% = 150). Slot readings are independent evidence only; rounding can differ from the displayed total.",
+      "properties": {
+        "active": {
+          "type": "boolean"
+        },
+        "signature": {
+          "type": "string"
+        },
+        "slots": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "type": "object"
+        },
+        "totals": {
+          "$ref": "#/definitions/Attrs"
+        }
+      },
+      "required": [
+        "signature",
+        "active",
+        "totals",
+        "slots"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://raw.githubusercontent.com/MasterSkimo/top-heroes-agent-skills/main/contracts/v1/account.schema.json",
+  "title": "Top Heroes V3 / Canonical account snapshot v1",
+  "description": "Structural contract and stable constraints for agent changes. Catalog-dependent and cross-field business rules are documented alongside it.",
+  "x-contract-version": "1.0.0"
+}

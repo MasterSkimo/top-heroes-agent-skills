@@ -1,0 +1,61 @@
+## Progression, formations and recorded values
+
+The structural schema describes the saved representation. These constraints describe valid **new writes**. V3 snapshot transport checks the envelope, not every UI rule; the legacy importer repairs or preserves some invalid input rather than rejecting it. Neither is proof that a write is valid. For dynamic constraints, use the matching ID, units and allowed row from the **current app/catalog**; if a row or bound cannot be checked, do not invent it.
+
+### Account and shared value conventions
+
+| Field | Constraints |
+| --- | --- |
+| Any `Field`: `value`, `status`, `note`, `displayed`, `evidence` | `value`: finite JSON number or `null`. Status: `reported` (player provided), `observed` (direct evidence), `estimated` (not confirmed), or `unknown`. Write `{"value":null,"status":"unknown"}` for explicitly missing data. Optional `note`/`displayed` are strings and `evidence` is a string array; never invent evidence. |
+| Percentages and quantities | Player-facing percentages are numbers in percentage points, e.g. 15 means 15%, not 0.15 or 1500. Catalog percentages can use basis points and computation may use fractions; do not copy those units into a percent input. Counts and ranks require integers unless the field explicitly allows decimals. |
+| `version`, `profile` | Version must be 1. A new personal save uses `profile: "personal"`; do not change it during edits or set new saves to the legacy example profile. Preserve unedited unknown legacy/forward-compatible properties on round trips; do not invent new ones. |
+| `serverId`, `season` | Positive safe integers when known. UI 0 clears these values; omit if unknown rather than storing 0 as a known server/season. A valid number does not prove a specific unlock. |
+| `buildingVariant`, `researchCostVariant`, `researchVariant` | Each independently `new` or `legacy`; the last selects research layout, not cost rules. Do not infer either confirmed cost variant from the default layout or the other ruleset. |
+| `settings` | `atkWeight` finite 0–1 (slider step 0.05); `soldierPctPool` finite nonnegative percentage; `rankBy`: `combat`, `gainPerCost`, `atk`, `hp`; `resourceValues` finite nonnegative decimal weights keyed by signed catalog resource ID, not quantities. Optional `objective`: `q1`, `q2`, `q3`, `balanced`, `overall`, `custom`; `queueWeights` controls Q1–Q3 individually between 0 and 100. Only set `unenteredHeroPromotionRankOne: true` if player confirmed that assumption for unrecorded ordinary hero-promotion ranks. |
+| `savedUpgradePlan` | Legacy: preserve, don't use for new goals. Import deduplicates, caps at 1000, and accepts only strings matching `^[a-z0-9][a-z0-9-]{0,127}$`. |
+
+Only finite, non-default `reported`/`observed` inputs count as confirmed. An unrecorded level can display as zero (unrecorded troop tier displays as 1). Do not persist these projections, treat a blank as known zero, or use sample-derived values as evidence. In several rank tables zero is itself a real row; use it only where the app allows and the value is known.
+
+Sources: `src/types.ts`, `src/state/{account,normalize,inputDefaults,inputValue,inventoryInputs}.ts`, `src/pages/SettingsPage.tsx`.
+
+### Buildings, Castle, technologies and inventory
+
+| Field | Constraints |
+| --- | --- |
+| `buildings.<buildingId>` | String key for a known catalog building. Enter **current** integer level 0…the building's applicable cap, using current build variant and season. Real 0 may mean explicitly not built. Queue facilities are unlock switches using only recorded 0/1, not upgrade tracks. The Relic Hall editor is a special case, below. |
+| `castleBrilliance` | Optional integer 1–8 (I–VIII). This is the badge, not `buildings.117.value`. Tier V alone establishes bounds 65–69, not exact 65; enter the level separately only with evidence. Tier VIII is level 80 in the current table. Verify a disagreement between badge and exact level rather than forcing them to match. |
+| `research.<nodeId>` | Exact integer 0…matching node's `maxlv`; validate ID, applicable layout, server/season and unlock/prerequisite rules for planned actions. A locked node at default displayed 0 is not a recorded reading. A visible current level may be recorded without pretending the agent unlocked a tree. |
+| `researchProgress.<typeId>` | Observed/reported per-category percentage 0–100, possibly decimal; never expand a partial aggregate into guessed per-node levels. A supported complete-category deduction is a projection, not a bulk set of player observations. For Brilliance Tier II, evaluate actual global Tier I Dust progress (70% in current logic), or recorded Tier II evidence, not completed node count or a guessed flag. |
+| `researchSoulcastingUnlocked` | Optional boolean; only set based on known unlock status, independent of layout and cost variants. |
+| `guildTech.<groupId>` | Integer 0…guild group's `maxlv`; use guild group ID, not a player research node or an individual row ID. Honor next-step prerequisite ranks for planned upgrades. |
+| `resources.<itemId>` | Known item/counter key (canonical signed decimal string; some basic resources and tracked counters have negative IDs). Quantity nonnegative safe integer; 0 explicitly says none. An estimate is not confirmed stock; prices/weights are in `settings.resourceValues`. Counters with the same label can be distinct; never infer or silently merge IDs. |
+
+Sources: `src/pages/{BuildingsPage,ResearchPage,SettingsPage}.tsx`, `src/pages/research/GuildTechTab.tsx`, `src/engine/{castleBrilliance,research,researchPlan,guildTech}.ts`, `src/state/inventoryInputs.ts`.
+
+### Formations, heroes and readings
+
+| Field | Constraints |
+| --- | --- |
+| `q1`, `q2`, `q3` | Q1 required; Q2/Q3 may be absent and do not inherit Q1. `faction` is 1 League, 2 Horde, 3 Nature, or `"mixed"`; it is a preference, not evidence of an aura. Validate selected heroes against a chosen faction. |
+| `qN.heroes[]`, `heroBench.<heroId>` | Known roster ID; at most six heroes per formation, in back-left / back-right / mid-left / mid-right / front-left / front-right order. One hero cannot be assigned twice or kept simultaneously in the bench. Bench key matches entry ID; bench progress is not a source of context-specific combat readings. Follow app move/assignment semantics; preserve progress when moving an existing hero. |
+| `qN.heroes[].{level,spiritLevel,exclusiveLevel,capacity}` | Integer hero level 1…hero curve bound. Heroic Spirit and Exclusive enhancement take integer 0…hero-specific row limit, only when offered for the hero. Capacity is a nonnegative soldier count. For Q1 these fields are authoritative in its formation entry. The standalone hero editor stores rows for heroes outside Q1 in `heroSetups`, while the Q2/Q3 queue baseline has separate readings. Do not copy one context over the other or synthesize duplicate facts. |
+| `qN.guardianIds`, `requiresBaseline` | At most two distinct catalog guardian IDs per queue; a guardian cannot occur in multiple queues. `requiresBaseline` is a boolean validity flag maintained by the app when formation changes, not a player stat. |
+| `qN.{petId,troopSkinId,marchSkinId}` | Known identifier from the appropriate catalog; explicit `null` means unassigned. Optional omitted pet/march skin values are not proof of an explicit none. Do not assign equipment/skins from an inventory list without evidence of deployment. `troopSkinLevel`, `troopSkinMedal`, `troopSkinBreak`, `troopSkinHonor` are selected skin progress/counters; different skin IDs have different rows/caps. Prefer account-wide collection data for progress, not the legacy queue-local history (`troopSkinHistory` keyed by numeric skin ID or `"none"`). |
+| `qN.troops`, `soldier`, queue/hero stat fields | `troops` is total soldier count; `soldier.troopTier` is integer 1–12 in current model, `shineLevel` a nonnegative integer on the applicable shine track. `soldier.baseAtk/baseHp`, `heroBaseAtk/heroBaseHp`, `displayedAtk/displayedHp` and ATK/HP blocks are distinct flat measurements. `soldier.atkPct/hpPct`, `heroAtkPct/heroHpPct`, `queueAtkPct/queueHpPct`, `damageIncrease/damageReduction` are percentage numbers. Do not copy totals between queues, confuse a breakdown block with a total, or write a derived display reading as direct evidence. |
+| `heroSetups.<localHeroKey>.{refId,level,spiritLevel,capacity,starProgress,heroBreakRank,awakenStep}` | Key is stable local identity from app; `refId` is confirmed catalog hero ID or `null` when unresolved. Profile level/spirit/capacity follow same bounds, with Q1 formation fields authoritative where applicable; non-Q1 profile edits are stored here. `starProgress` must match an allowed `star*5+sub` row for that hero. Ordinary `heroBreakRank` is a proven integer 1–20 (1 unpromoted), separate from stars, gear, and Awakening. `awakenStep` is applicable awakening row index, 0 being the real not-awakened row if recorded. |
+| `heroSetups.<key>.{exclusive,traitLevels,skillEnhance,gearSet,gear}` | `exclusive.level` is enhancement; `exclusive.breakLevel` distinct valid break row, 0 explicitly none. Respect server/season eligibility. `traitLevels` keys "1"–"4" with applicable trait cap; `skillEnhance` keys matching component IDs; enhancement cap is per skill and unlocked skill-star rank (`maxByStar`), not a universal 15; do not assert a cap when the app cannot resolve it. Valid gear slots `weapon`, `armor`, `boots`, `helmet`; piece ID must belong to slot, `null` explicitly empty, omitted unentered. Level/promotion are whole numbers 0…piece's applicable row bounds. `mark.state`: `unknown`, `unmarked`, or `marked` with valid faction race ID. `gearSet` selector hint is not proof of equipment or set activation. |
+
+Sources: `src/types.ts`, `src/state/{queues,heroSetup,normalize}.ts`, `src/engine/{attribution/catalog,heroPromotion}.ts`, `src/pages/{QueuesPage,BehemothsPage}.tsx`, `src/pages/queues/formationCopy.ts`, `src/components/heroProfile/{HeroSheet,SkillsSection}.tsx`.
+
+### Relics, Hall, Behemoths, runes and Tower
+
+| Field | Constraints |
+| --- | --- |
+| `relics.<relicId>.{stars,assignedQueue,equippedQ1,equippedQ2,equippedQ3}` | Catalog relic ID plus an allowed star/progression row for that relic. Confirm zero only if applicable; do not substitute displayed level for internal row. Canonical assignment is `q1`, `q2`, `q3`, or explicit `null`. Compatibility `equippedQ*` booleans mirror one assignment. The UI suggests three relics per queue and asks replace vs keep-all when adding beyond that, not a hard limit of three. A copied checked flag must not create concurrent assignments. |
+| `relicHallLevel`, `relicHallTable` | Set Hall table discriminator to 155 for current Hall data. Store `game.relicHall[].lv` (native row), resolving displayed level + progress pair through Hall editor. Displayed progress is bounded by matching row's `progressMax-1` when bar is present. Use neither displayed level alone as row ID nor obsolete test-server Hall 140 rows. |
+| `behemoths.<beastId>.{level,starRow}` | Known ID. `starRow` is zero-based catalog row index of exact colored star/branch state, not visual count; 0 is a real row. Level is whole 1…matching star row's `levelCap`, also requiring a real level row; evaluate actual seasonal gates for planned upgrades. |
+| `runes.<type>`, `runeRefinement.<type>` | Rune type from catalog (current keys 1…6) and whole level 0…type's cap. Refinement has matching `level` and `percent` Field, 0–100 in whole percentage points; app floors accepted decimals before calculations. Reading is invalid/stale for another level; changing rune level must not carry over refinement. |
+| `factionLeagueRow`, `factionHordeRow`, `factionNatureRow` | Applicable track's zero-based row index after mapping visible level/substep; 0 is first actual row, not placeholder. |
+| `heroTowerLevels.<heroId>` | Nonnegative safe integer, after verifying visible Tower roster ID (duplicate alternate unit rows excluded); 0 explicit and absent unknown. Use actual Tower progression/eligibility, not hero XP level, and do not invent a universal maximum. |
+
+Sources: `src/pages/{RelicsPage,BehemothsPage,RunesTroopsPage,HeroTowerWorkspace,FactionsPage}.tsx`, `src/components/RelicHallInput.tsx`, `src/state/{queues,normalize,heroTower}.ts`, `src/engine/runeRefinement.ts`.
